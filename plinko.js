@@ -1,3 +1,7 @@
+const GAME_WIDTH = 360;
+const GAME_HEIGHT = 640;
+const GROUND_HEIGHT = 30;
+
 // module aliases
 var Engine = Matter.Engine,
     Render = Matter.Render,
@@ -10,14 +14,26 @@ var engine = Engine.create();
 
 // create a renderer
 var render = Render.create({
-    element: document.body,
-    engine: engine
+    canvas: document.getElementById('board'),
+    engine,
+    options: {
+      width: GAME_WIDTH,
+      height: GAME_HEIGHT,
+      wireframes: false,
+      background: '#777'
+    }
 });
 
 // create two boxes and a ground
-var boxA = Bodies.rectangle(400, 200, 80, 80);
-var boxB = Bodies.rectangle(450, 50, 80, 80);
-var ground = Bodies.rectangle(400, 610, 810, 60, { isStatic: true });
+var boxA = Bodies.rectangle(140, 200, 80, 80);
+var boxB = Bodies.rectangle(145, 50, 80, 80);
+var ground = Bodies.rectangle(
+  GAME_WIDTH / 2,
+  GAME_HEIGHT - GROUND_HEIGHT / 2,
+  GAME_WIDTH,
+  GROUND_HEIGHT,
+  { isStatic: true }
+);
 
 // add all of the bodies to the world
 Composite.add(engine.world, [boxA, boxB, ground]);

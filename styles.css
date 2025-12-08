@@ -1,0 +1,10 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #eee;
+}
+
+.game-container {
+  padding: 10px;
+  border: 1px solid #ccc;
+}
