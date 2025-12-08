@@ -6,6 +6,8 @@ const BUCKET_HEIGHT = 40;
 const DIVIDER_WIDTH = 2;
 const GROUND_HEIGHT = 10;
 const GROUND_COLOR = 'white';
+const BUCKET_WIDTH =
+  Math.ceil((GAME_WIDTH - WALL_WIDTH * 2 - DIVIDER_WIDTH * (BUCKET_COUNT - 1)) / BUCKET_COUNT);
 
 // module aliases
 var Engine = Matter.Engine,
@@ -13,6 +15,7 @@ var Engine = Matter.Engine,
     Runner = Matter.Runner,
     Bodies = Matter.Bodies,
     World = Matter.World,
+    Events = Matter.Events,
     Composite = Matter.Composite;
 
 // create an engine
@@ -64,13 +67,11 @@ function createWalls() {
 }
 
 function createBuckets() {
-  const bucketWidth =
-    Math.ceil((GAME_WIDTH - WALL_WIDTH * 2 - DIVIDER_WIDTH * (BUCKET_COUNT - 1)) / BUCKET_COUNT);
-  const bucketY = GAME_HEIGHT - BUCKET_HEIGHT / 2;
+  const dividerY = GAME_HEIGHT - BUCKET_HEIGHT / 2;
 
   for (let i = 0; i < BUCKET_COUNT; i++) {
-    const bucketX = WALL_WIDTH + (i + 1) * bucketWidth + DIVIDER_WIDTH / 2;
-    const divider = Bodies.rectangle(bucketX, bucketY, DIVIDER_WIDTH, BUCKET_HEIGHT, {
+    const dividerX = WALL_WIDTH + (i + 1) * BUCKET_WIDTH + DIVIDER_WIDTH / 2;
+    const divider = Bodies.rectangle(dividerX, dividerY, DIVIDER_WIDTH, BUCKET_HEIGHT, {
       isStatic: true,
       render: {
         fillStyle: GROUND_COLOR
@@ -78,6 +79,21 @@ function createBuckets() {
       label: `bucket_divider_${i}`
     });
     World.add(world, divider);
+  }
+}
+
+function addBucketLabels() {
+  const ctx = render.context;
+
+  ctx.font = 'bold 14px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#777';
+
+  for (let i = 0; i <= BUCKET_COUNT; i++) {
+    const x = WALL_WIDTH + (BUCKET_WIDTH) * i + BUCKET_WIDTH / 2;
+    const y = GAME_HEIGHT - BUCKET_HEIGHT / 2;
+    ctx.fillText((i + 1).toString(), x, y);
   }
 }
 
@@ -93,3 +109,7 @@ var runner = Runner.create();
 
 // run the engine
 Runner.run(runner, engine);
+
+Events.on(render, 'afterRender', () => {
+  addBucketLabels();
+});
