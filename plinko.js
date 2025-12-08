@@ -8,6 +8,8 @@ const GROUND_HEIGHT = 10;
 const GROUND_COLOR = 'white';
 const BUCKET_WIDTH =
   Math.ceil((GAME_WIDTH - WALL_WIDTH * 2 - DIVIDER_WIDTH * (BUCKET_COUNT - 1)) / BUCKET_COUNT);
+const LARGE_PEG_RADIUS = 35;
+const SMALL_PEG_RADIUS = 5;
 
 // module aliases
 var Engine = Matter.Engine,
@@ -30,7 +32,7 @@ var render = Render.create({
       width: GAME_WIDTH,
       height: GAME_HEIGHT,
       wireframes: false,
-      background: '#ccc'
+      background: '#71b143'
     }
 });
 
@@ -97,9 +99,170 @@ function addBucketLabels() {
   }
 }
 
+function createPeg({ row, col, x, y, isLargePeg = false } = {}) {
+  return Bodies.circle(x, y, isLargePeg ? LARGE_PEG_RADIUS : SMALL_PEG_RADIUS, {
+    isStatic: true,
+    // restitution: currentRestitution,
+    friction: 0,
+    render: {
+      fillStyle: isLargePeg ? '#bbb' : '#eee'
+    },
+    label: `peg_${row}_${col}`,
+    pegRow: row,
+    pegCol: col,
+    isLargePeg,
+  });
+}
+
+function addPegs() {
+  const top = 50;
+
+  // 1st row
+  for (let col = 0; col < 5; col++) {
+    World.add(world, createPeg({
+      row: 1,
+      col,
+      x: GAME_WIDTH / 2 + (col - 2) * 60,
+      y: top,
+      isLargePeg: false
+    }));
+  }
+
+  // 2nd row
+  World.add(world, createPeg({
+    row: 2,
+    col: 1,
+    x: 50,
+    y: top + 75,
+    isLargePeg: false
+  }));
+  World.add(world, createPeg({
+    row: 2,
+    col: 2,
+    x: 125,
+    y: top + 75,
+    isLargePeg: true
+  }));
+  World.add(world, createPeg({
+    row: 2,
+    col: 3,
+    x: 235,
+    y: top + 75,
+    isLargePeg: true
+  }));
+  World.add(world, createPeg({
+    row: 2,
+    col: 4,
+    x: 310,
+    y: top + 75,
+    isLargePeg: false
+  }));
+
+  // 3rd row
+  World.add(world, createPeg({
+    row: 3,
+    col: 1,
+    x: 60,
+    y: top + 160,
+    isLargePeg: true
+  }));
+  World.add(world, createPeg({
+    row: 3,
+    col: 2,
+    x: 120,
+    y: top + 160,
+    isLargePeg: false
+  }));
+  World.add(world, createPeg({
+    row: 3,
+    col: 3,
+    x: 180,
+    y: top + 160,
+    isLargePeg: true
+  }));
+  World.add(world, createPeg({
+    row: 3,
+    col: 4,
+    x: 240,
+    y: top + 160,
+    isLargePeg: false
+  }));
+  World.add(world, createPeg({
+    row: 3,
+    col: 5,
+    x: 300,
+    y: top + 160,
+    isLargePeg: true
+  }));
+
+  // 4th row
+  for (let col = 0; col < 8; col++) {
+    World.add(world, createPeg({
+      row: 4,
+      col,
+      x: GAME_WIDTH / 2 + (col - 3.5) * 42,
+      y: top + 235,
+      isLargePeg: false
+    }));
+  }
+
+  // 5th row
+  for (let col = 0; col < 5; col++) {
+    World.add(world, createPeg({
+      row: 5,
+      col,
+      x: GAME_WIDTH / 2 + (col - 2) * 60,
+      y: top + 280,
+      isLargePeg: false
+    }));
+  }
+
+  // 6th row
+  World.add(world, createPeg({
+    row: 6,
+    col: 1,
+    x: 50,
+    y: top + 350,
+    isLargePeg: false
+  }));
+  World.add(world, createPeg({
+    row: 6,
+    col: 2,
+    x: 125,
+    y: top + 350,
+    isLargePeg: true
+  }));
+  World.add(world, createPeg({
+    row: 6,
+    col: 3,
+    x: 235,
+    y: top + 350,
+    isLargePeg: true
+  }));
+  World.add(world, createPeg({
+    row: 6,
+    col: 4,
+    x: 310,
+    y: top + 350,
+    isLargePeg: false
+  }));
+
+  // 7th row
+  for (let col = 0; col < 8; col++) {
+    World.add(world, createPeg({
+      row: 7,
+      col,
+      x: GAME_WIDTH / 2 + (col - 3.5) * 42,
+      y: top + 420,
+      isLargePeg: false
+    }));
+  }
+}
+
 createGround();
 createWalls();
 createBuckets();
+addPegs();
 
 // run the renderer
 Render.run(render);
