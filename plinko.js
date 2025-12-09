@@ -11,9 +11,9 @@ const BUCKET_WIDTH =
   Math.ceil((GAME_WIDTH - WALL_WIDTH * 2 - DIVIDER_WIDTH * (BUCKET_COUNT - 1)) / BUCKET_COUNT);
 const LARGE_PEG_RADIUS = 35;
 const SMALL_PEG_RADIUS = 5;
-const BALL_RADIUS = 7;
+const BALL_RADIUS = 8;
 const toRemove = [];
-let largePegRestitution = 0.4;
+let largePegRestitution = 0.6;
 let smallPegRestitution = 0.4;
 let gravity = 1;
 
@@ -77,11 +77,12 @@ function createBuckets() {
       label: `bucket_divider_${i}`
     });
 
+    const DEBUG_PADDING = 2;
     const sensorX = (lastDividerX + dividerX) / 2 + DIVIDER_WIDTH / 2;
     const sensor = Bodies.rectangle(
       sensorX - DIVIDER_WIDTH / 2,
       sensorY,
-      BUCKET_WIDTH - (i === 0 ? 0 : DIVIDER_WIDTH),
+      BUCKET_WIDTH - (i === 0 ? 0 : DIVIDER_WIDTH) - DEBUG_PADDING,
       BUCKET_SENSOR_HEIGHT,
       {
         isStatic: true,
@@ -137,7 +138,7 @@ function addPegs() {
   for (let col = 0; col < 5; col++) {
     World.add(world, createPeg({
       row: 1,
-      col,
+      col: col + 1,
       x: GAME_WIDTH / 2 + (col - 2) * 60,
       y: top,
       isLargePeg: false
@@ -215,7 +216,7 @@ function addPegs() {
   for (let col = 0; col < 8; col++) {
     World.add(world, createPeg({
       row: 4,
-      col,
+      col: col + 1,
       x: GAME_WIDTH / 2 + (col - 3.5) * 42,
       y: top + 235,
       isLargePeg: false
@@ -226,7 +227,7 @@ function addPegs() {
   for (let col = 0; col < 5; col++) {
     World.add(world, createPeg({
       row: 5,
-      col,
+      col: col + 1,
       x: GAME_WIDTH / 2 + (col - 2) * 60,
       y: top + 280,
       isLargePeg: false
@@ -267,7 +268,7 @@ function addPegs() {
   for (let col = 0; col < 8; col++) {
     World.add(world, createPeg({
       row: 7,
-      col,
+      col: col + 1,
       x: GAME_WIDTH / 2 + (col - 3.5) * 42,
       y: top + 420,
       isLargePeg: false
@@ -284,7 +285,12 @@ function dropBall(x) {
     density: 0.001,
     slop: 0.01,
     label: `ball_${Date.now()}`,
-    render: { fillStyle: '#ff4757' }
+    render: { fillStyle: 'salmon' },
+    ballLog: [{
+      logType: 'start',
+      timestamp: Date.now(),
+      x: x,
+    }],
   });
   World.add(world, ball);
 }
@@ -317,11 +323,34 @@ Events.on(engine, 'collisionStart', function(event) {
   const pairs = event.pairs;
   pairs.forEach(pair => {
     const { bodyA, bodyB } = pair;
-    if (bodyA.label?.startsWith('bucket_sensor_') && bodyB.label?.startsWith('ball_')) {
-      toRemove.push(bodyB);
-    }
-    if (bodyA.label?.startsWith('ball_') && bodyB.label?.startsWith('bucket_sensor_')) {
-      toRemove.push(bodyA);
+    if (
+      bodyA.label?.startsWith('bucket_sensor_') && bodyB.label?.startsWith('ball_') ||
+      bodyA.label?.startsWith('ball_') && bodyB.label?.startsWith('bucket_sensor_')
+    ) {
+      const ball = bodyA.label?.startsWith('ball_') ? bodyA : bodyB;
+      const bucketSensor = bodyA.label?.startsWith('bucket_sensor_') ? bodyA : bodyB;
+      const card = document.createElement('div');
+      card.innerHTML = `
+        <div style="border-left: 2px solid #696a94; background-color: #ddd; padding-left: 5px; margin: 2px;">
+          <div style="padding: 5px 0;">
+            <span style="font-weight: bold; color: #71b143;">Starting X: ${ball.ballLog[0].x}</span>
+            <span>(${largePegRestitution} | ${smallPegRestitution} | ${gravity})</span>
+          </div>
+          <div>
+            ${ball.ballLog.filter(log => log.logType === 'peg_hit').map(log => `
+              <span>${log.pegLabel}${log.isLargePeg ? ' (L)' : ' (s)'}</span>
+            `).join('→')}
+          </div>
+          <div style="padding: 5px 0;">
+            <span style="font-weight: bold; color: salmon">
+              Destination bucket: ${bucketSensor.bucketIndex + 1}
+            </span>
+            <span>(${Date.now() - ball.ballLog[0].timestamp}ms)</span>
+          </div>
+        </div>
+      `;
+      document.getElementById('path-log').prepend(card);
+      toRemove.push(ball);
     }
 
     if ((bodyA.label?.startsWith('peg_') && bodyB.label?.startsWith('ball_')) ||
@@ -331,6 +360,16 @@ Events.on(engine, 'collisionStart', function(event) {
       } else {
         pair.restitution = smallPegRestitution;
       }
+      const ball = bodyA.label?.startsWith('ball_') ? bodyA : bodyB;
+      const peg = bodyA.label?.startsWith('peg_') ? bodyA : bodyB;
+      ball.ballLog.push({
+        logType: 'peg_hit',
+        timestamp: Date.now(),
+        pegLabel: peg.label,
+        pegRow: peg.pegRow,
+        pegCol: peg.pegCol,
+        isLargePeg: peg.isLargePeg,
+      });
     }
   });
 });
@@ -356,6 +395,10 @@ document.getElementById('gravity-input').addEventListener('input', (e) => {
   const value = parseFloat(e.target.value);
   document.getElementById('gravity-value').textContent = value.toFixed(1);
   engine.world.gravity.y = value;
+});
+
+document.getElementById('clear-path-log-button').addEventListener('click', () => {
+  document.getElementById('path-log').innerHTML = '';
 });
 
 document.addEventListener('DOMContentLoaded', () => {

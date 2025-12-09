@@ -33,3 +33,9 @@ button {
 #controls {
   /* border: 1px solid #ccc; */
 }
+
+#path-log {
+  width: 350px;
+  height: 400px;
+  overflow-y: auto;
+}
