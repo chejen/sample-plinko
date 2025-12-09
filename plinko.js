@@ -13,6 +13,9 @@ const LARGE_PEG_RADIUS = 35;
 const SMALL_PEG_RADIUS = 5;
 const BALL_RADIUS = 7;
 const toRemove = [];
+let largePegRestitution = 0.4;
+let smallPegRestitution = 0.4;
+let gravity = 1;
 
 // module aliases
 var Engine = Matter.Engine,
@@ -113,10 +116,10 @@ function addBucketLabels() {
 }
 
 function createPeg({ row, col, x, y, isLargePeg = false } = {}) {
+  // No restitution for static bodies
   return Bodies.circle(x, y, isLargePeg ? LARGE_PEG_RADIUS : SMALL_PEG_RADIUS, {
     isStatic: true,
-    // restitution: currentRestitution,
-    friction: 0,
+    mass: isLargePeg ? 50 : 1,
     render: {
       fillStyle: isLargePeg ? '#bbb' : '#eee'
     },
@@ -275,8 +278,8 @@ function addPegs() {
 function dropBall(x) {
   const ball = Bodies.circle(x, 20, BALL_RADIUS, {
     restitution: 0.5,
-    friction: 0.1,
-    frictionAir: 0.01,
+    friction: 0,
+    frictionAir: 0,
     frictionStatic: 0,
     density: 0.001,
     slop: 0.01,
@@ -320,10 +323,46 @@ Events.on(engine, 'collisionStart', function(event) {
     if (bodyA.label?.startsWith('ball_') && bodyB.label?.startsWith('bucket_sensor_')) {
       toRemove.push(bodyA);
     }
-    return;
+
+    if ((bodyA.label?.startsWith('peg_') && bodyB.label?.startsWith('ball_')) ||
+        (bodyA.label?.startsWith('ball_') && bodyB.label?.startsWith('peg_'))) {
+      if (bodyA.isLargePeg) {
+        pair.restitution = largePegRestitution;
+      } else {
+        pair.restitution = smallPegRestitution;
+      }
+    }
   });
 });
 
-document.getElementById('dropBallButton').addEventListener('click', () => {
-  dropBall(GAME_WIDTH / 2 + 10);
+document.getElementById('drop-button').addEventListener('click', () => {
+  const dropPositionX = document.getElementById('ball-x-input');
+  dropBall(parseInt(dropPositionX.value, 10));
+});
+
+document.getElementById('large-peg-restitution-input').addEventListener('input', (e) => {
+  const value = parseFloat(e.target.value);
+  document.getElementById('large-peg-restitution-value').textContent = value.toFixed(1);
+  largePegRestitution = value;
+});
+
+document.getElementById('small-peg-restitution-input').addEventListener('input', (e) => {
+  const value = parseFloat(e.target.value);
+  document.getElementById('small-peg-restitution-value').textContent = value.toFixed(1);
+  smallPegRestitution = value;
+});
+
+document.getElementById('gravity-input').addEventListener('input', (e) => {
+  const value = parseFloat(e.target.value);
+  document.getElementById('gravity-value').textContent = value.toFixed(1);
+  engine.world.gravity.y = value;
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('large-peg-restitution-input').value = largePegRestitution;
+  document.getElementById('large-peg-restitution-value').textContent = largePegRestitution.toFixed(1);
+  document.getElementById('small-peg-restitution-input').value = smallPegRestitution;
+  document.getElementById('small-peg-restitution-value').textContent = smallPegRestitution.toFixed(1);
+  document.getElementById('gravity-input').value = gravity;
+  document.getElementById('gravity-value').textContent = gravity.toFixed(1);
 });

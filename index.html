@@ -11,8 +11,26 @@
   <body>
     <h1>Sample Plinko Game</h1>
     <div class="game-container">
+      <div id="controls">
+        Drop ball at <input type="number" id="ball-x-input" value="165" min="1" max="345" /> pixels from the left
+        <button id="drop-button">Drop</button>
+        <br>
+        <br>
+        <label for="large-peg-restitution-input">Large peg restitution (0 ~ 1):</label>
+        <input type="range" id="large-peg-restitution-input" min="0" max="2" step="0.1" value="0.5">
+        <span id="large-peg-restitution-value">0.5</span>
+        <br>
+        <br>
+        <label for="small-peg-restitution-input">Small peg restitution (0 ~ 1):</label>
+        <input type="range" id="small-peg-restitution-input" min="0" max="2" step="0.1" value="0.5">
+        <span id="small-peg-restitution-value">0.5</span>
+        <br>
+        <br>
+        <label for="gravity-input">Gravity (-1.0 ~ 3.0):</label>
+        <input type="range" id="gravity-input" min="-1.0" max="3.0" step="0.1" value="0.5">
+        <span id="gravity-value">0.5</span>
+      </div>
       <canvas id="board" width="360" height="640"></canvas>
-      <button id="dropBallButton">Drop Ball</button>
     </div>
   </body>
 </html>
