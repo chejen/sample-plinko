@@ -3,6 +3,7 @@ const GAME_HEIGHT = 640;
 const WALL_WIDTH = 10;
 const BUCKET_COUNT = 16;
 const BUCKET_HEIGHT = 40;
+const BUCKET_SENSOR_HEIGHT = 6;
 const DIVIDER_WIDTH = 2;
 const GROUND_HEIGHT = 10;
 const GROUND_COLOR = 'white';
@@ -11,6 +12,7 @@ const BUCKET_WIDTH =
 const LARGE_PEG_RADIUS = 35;
 const SMALL_PEG_RADIUS = 5;
 const BALL_RADIUS = 7;
+const toRemove = [];
 
 // module aliases
 var Engine = Matter.Engine,
@@ -37,18 +39,6 @@ var render = Render.create({
     }
 });
 
-function createGround() {
-  const ground = Bodies.rectangle(
-    GAME_WIDTH / 2,
-    GAME_HEIGHT - GROUND_HEIGHT / 2,
-    GAME_WIDTH,
-    GROUND_HEIGHT,
-    { isStatic: true, isSensor: true, render: { fillStyle: GROUND_COLOR } }
-  );
-
-  World.add(world, ground);
-}
-
 function createWalls() {
   const wallOptions = {
     isStatic: true,
@@ -70,18 +60,40 @@ function createWalls() {
 }
 
 function createBuckets() {
+  const sensorY = GAME_HEIGHT -BUCKET_SENSOR_HEIGHT / 2;
   const dividerY = GAME_HEIGHT - BUCKET_HEIGHT / 2;
+  let lastDividerX = WALL_WIDTH;
 
-  for (let i = 0; i < BUCKET_COUNT; i++) {
+  for (let i = 0; i <= BUCKET_COUNT; i++) {
     const dividerX = WALL_WIDTH + (i + 1) * BUCKET_WIDTH + DIVIDER_WIDTH / 2;
-    const divider = Bodies.rectangle(dividerX, dividerY, DIVIDER_WIDTH, BUCKET_HEIGHT, {
+    const divider = i === BUCKET_COUNT ? null : Bodies.rectangle(dividerX, dividerY, DIVIDER_WIDTH, BUCKET_HEIGHT, {
       isStatic: true,
       render: {
         fillStyle: GROUND_COLOR
       },
       label: `bucket_divider_${i}`
     });
-    World.add(world, divider);
+
+    const sensorX = (lastDividerX + dividerX) / 2 + DIVIDER_WIDTH / 2;
+    const sensor = Bodies.rectangle(
+      sensorX - DIVIDER_WIDTH / 2,
+      sensorY,
+      BUCKET_WIDTH - (i === 0 ? 0 : DIVIDER_WIDTH),
+      BUCKET_SENSOR_HEIGHT,
+      {
+        isStatic: true,
+        isSensor: true,
+        render: {
+          // visible: false,
+          fillStyle: GROUND_COLOR
+        },
+        label: `bucket_sensor_${i}`,
+        bucketIndex: i
+      }
+    );
+    lastDividerX = dividerX;
+
+    World.add(world, i === BUCKET_COUNT ? [sensor] : [sensor, divider]);
   }
 }
 
@@ -274,7 +286,6 @@ function dropBall(x) {
   World.add(world, ball);
 }
 
-createGround();
 createWalls();
 createBuckets();
 addPegs();
@@ -290,6 +301,27 @@ Runner.run(runner, engine);
 
 Events.on(render, 'afterRender', () => {
   addBucketLabels();
+});
+
+Events.on(engine, 'afterUpdate', () => {
+  toRemove.forEach((body) => {
+    World.remove(world, body);
+  });
+  toRemove.length = 0;
+});
+
+Events.on(engine, 'collisionStart', function(event) {
+  const pairs = event.pairs;
+  pairs.forEach(pair => {
+    const { bodyA, bodyB } = pair;
+    if (bodyA.label?.startsWith('bucket_sensor_') && bodyB.label?.startsWith('ball_')) {
+      toRemove.push(bodyB);
+    }
+    if (bodyA.label?.startsWith('ball_') && bodyB.label?.startsWith('bucket_sensor_')) {
+      toRemove.push(bodyA);
+    }
+    return;
+  });
 });
 
 document.getElementById('dropBallButton').addEventListener('click', () => {
