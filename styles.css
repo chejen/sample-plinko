@@ -4,7 +4,14 @@ body {
   background-color: #eee;
 }
 
+h1 {
+  text-align: center;
+}
+
 .game-container {
   padding: 10px;
   border: 1px solid #ccc;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }

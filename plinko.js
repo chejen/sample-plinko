@@ -10,6 +10,7 @@ const BUCKET_WIDTH =
   Math.ceil((GAME_WIDTH - WALL_WIDTH * 2 - DIVIDER_WIDTH * (BUCKET_COUNT - 1)) / BUCKET_COUNT);
 const LARGE_PEG_RADIUS = 35;
 const SMALL_PEG_RADIUS = 5;
+const BALL_RADIUS = 7;
 
 // module aliases
 var Engine = Matter.Engine,
@@ -259,6 +260,20 @@ function addPegs() {
   }
 }
 
+function dropBall(x) {
+  const ball = Bodies.circle(x, 20, BALL_RADIUS, {
+    restitution: 0.5,
+    friction: 0.1,
+    frictionAir: 0.01,
+    frictionStatic: 0,
+    density: 0.001,
+    slop: 0.01,
+    label: `ball_${Date.now()}`,
+    render: { fillStyle: '#ff4757' }
+  });
+  World.add(world, ball);
+}
+
 createGround();
 createWalls();
 createBuckets();
@@ -275,4 +290,8 @@ Runner.run(runner, engine);
 
 Events.on(render, 'afterRender', () => {
   addBucketLabels();
+});
+
+document.getElementById('dropBallButton').addEventListener('click', () => {
+  dropBall(GAME_WIDTH / 2 + 10);
 });
