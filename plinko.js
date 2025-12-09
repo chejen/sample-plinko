@@ -1,5 +1,6 @@
 const GAME_WIDTH = 360;
 const GAME_HEIGHT = 640;
+const CONTROLS_HEIGHT = 80;
 const WALL_WIDTH = 10;
 const BUCKET_COUNT = 16;
 const BUCKET_HEIGHT = 40;
@@ -63,8 +64,8 @@ function createWalls() {
 }
 
 function createBuckets() {
-  const sensorY = GAME_HEIGHT -BUCKET_SENSOR_HEIGHT / 2;
-  const dividerY = GAME_HEIGHT - BUCKET_HEIGHT / 2;
+  const sensorY = GAME_HEIGHT - CONTROLS_HEIGHT - BUCKET_SENSOR_HEIGHT / 2;
+  const dividerY = GAME_HEIGHT - CONTROLS_HEIGHT - BUCKET_HEIGHT / 2;
   let lastDividerX = WALL_WIDTH;
 
   for (let i = 0; i <= BUCKET_COUNT; i++) {
@@ -111,7 +112,7 @@ function addBucketLabels() {
 
   for (let i = 0; i <= BUCKET_COUNT; i++) {
     const x = WALL_WIDTH + (BUCKET_WIDTH) * i + BUCKET_WIDTH / 2;
-    const y = GAME_HEIGHT - BUCKET_HEIGHT / 2;
+    const y = GAME_HEIGHT - CONTROLS_HEIGHT - BUCKET_HEIGHT / 2;
     ctx.fillText((i + 1).toString(), x, y);
   }
 }
@@ -332,20 +333,20 @@ Events.on(engine, 'collisionStart', function(event) {
       const card = document.createElement('div');
       card.innerHTML = `
         <div style="border-left: 2px solid #696a94; background-color: #ddd; padding-left: 5px; margin: 2px;">
-          <div style="padding: 5px 0;">
+          <div style="display: flex; align-items: center; gap: 5px; padding: 5px 0;">
             <span style="font-weight: bold; color: #71b143;">Starting X: ${ball.ballLog[0].x}</span>
-            <span>(${largePegRestitution} | ${smallPegRestitution} | ${gravity})</span>
+            <span style="font-size: 12px;">(${largePegRestitution} | ${smallPegRestitution} | ${gravity})</span>
           </div>
           <div>
             ${ball.ballLog.filter(log => log.logType === 'peg_hit').map(log => `
               <span>${log.pegLabel}${log.isLargePeg ? ' (L)' : ' (s)'}</span>
             `).join('→')}
           </div>
-          <div style="padding: 5px 0;">
+          <div style="display: flex; align-items: center; gap: 5px; padding: 5px 0;">
             <span style="font-weight: bold; color: salmon">
               Destination bucket: ${bucketSensor.bucketIndex + 1}
             </span>
-            <span>(${Date.now() - ball.ballLog[0].timestamp}ms)</span>
+            <span style="font-size: 12px;"> (${Date.now() - ball.ballLog[0].timestamp} ms)</span>
           </div>
         </div>
       `;
@@ -395,6 +396,7 @@ document.getElementById('gravity-input').addEventListener('input', (e) => {
   const value = parseFloat(e.target.value);
   document.getElementById('gravity-value').textContent = value.toFixed(1);
   engine.world.gravity.y = value;
+  gravity = value;
 });
 
 document.getElementById('clear-path-log-button').addEventListener('click', () => {
