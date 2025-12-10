@@ -39,3 +39,27 @@ button {
   height: 400px;
   overflow-y: auto;
 }
+
+.log-card {
+  border-left: 2px solid #696a94;
+  background-color: #ddd;
+  padding-left: 5px;
+  margin: 2px;
+}
+.log-card.simulation {
+  border-left: none;
+  background-color: #e7e7e7;
+  height: 100%;
+}
+
+#simulation-button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+#simulation-results {
+  width: 900px;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 5px;
+}

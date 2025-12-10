@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>Other page</title>
+    <title>Plinko</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="stylesheet" href="styles.css" />
@@ -12,7 +12,7 @@
     <h1>Sample Plinko Game</h1>
     <div class="game-container">
       <div id="controls">
-        Drop ball at <input type="number" id="ball-x-input" value="165" min="1" max="345" /> pixels from the left
+        Drop ball at <input type="number" id="ball-x-input" value="165" min="15" max="345" /> pixels from the left
         <button id="drop-button">Drop</button>
         <br>
         <br>
@@ -36,6 +36,15 @@
         <button id="clear-path-log-button">Clear</button>
       </div>
       <canvas id="board" width="360" height="640"></canvas>
+      <div id="simulation-container">
+        <select id="simulation-step">
+          <option value="10">Every 10 pixels</option>
+          <option value="20" selected>Every 20 pixels</option>
+        </select>
+        <button id="simulation-button">Simulate</button>
+        <ul id="simulation-bucket-results"></ul>
+        <div id="simulation-results"></div>
+      </div>
     </div>
   </body>
 </html>

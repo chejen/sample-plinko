@@ -14,9 +14,12 @@ const LARGE_PEG_RADIUS = 35;
 const SMALL_PEG_RADIUS = 5;
 const BALL_RADIUS = 8;
 const toRemove = [];
+const simulationMap = new Map();
+let simulationResults = [];
 let largePegRestitution = 0.6;
 let smallPegRestitution = 0.4;
 let gravity = 1;
+let isSimulating = false;
 
 // module aliases
 var Engine = Matter.Engine,
@@ -331,8 +334,9 @@ Events.on(engine, 'collisionStart', function(event) {
       const ball = bodyA.label?.startsWith('ball_') ? bodyA : bodyB;
       const bucketSensor = bodyA.label?.startsWith('bucket_sensor_') ? bodyA : bodyB;
       const card = document.createElement('div');
+      const destinationBucket = bucketSensor.bucketIndex + 1;
       card.innerHTML = `
-        <div style="border-left: 2px solid #696a94; background-color: #ddd; padding-left: 5px; margin: 2px;">
+        <div class="log-card ${isSimulating ? 'simulation' : ''}">
           <div style="display: flex; align-items: center; gap: 5px; padding: 5px 0;">
             <span style="font-weight: bold; color: #71b143;">Starting X: ${ball.ballLog[0].x}</span>
             <span style="font-size: 12px;">(${largePegRestitution} | ${smallPegRestitution} | ${gravity})</span>
@@ -344,13 +348,23 @@ Events.on(engine, 'collisionStart', function(event) {
           </div>
           <div style="display: flex; align-items: center; gap: 5px; padding: 5px 0;">
             <span style="font-weight: bold; color: salmon">
-              Destination bucket: ${bucketSensor.bucketIndex + 1}
+              Destination bucket: ${destinationBucket}
             </span>
             <span style="font-size: 12px;"> (${Date.now() - ball.ballLog[0].timestamp} ms)</span>
           </div>
         </div>
       `;
-      document.getElementById('path-log').prepend(card);
+      if (isSimulating) {
+        simulationResults.push(card);
+        simulationMap.set(
+          destinationBucket,
+          simulationMap.has(destinationBucket)
+            ? [...simulationMap.get(destinationBucket), ball.ballLog[0].x]
+            : [ball.ballLog[0].x]
+        );
+      } else {
+        document.getElementById('path-log').prepend(card);
+      }
       toRemove.push(ball);
     }
 
@@ -401,6 +415,33 @@ document.getElementById('gravity-input').addEventListener('input', (e) => {
 
 document.getElementById('clear-path-log-button').addEventListener('click', () => {
   document.getElementById('path-log').innerHTML = '';
+});
+
+document.getElementById('simulation-button').addEventListener('click', async () => {
+  if (isSimulating) return;
+
+  isSimulating = true;
+  document.getElementById('simulation-button').disabled = true;
+  document.getElementById('simulation-button').textContent = 'Simulating...';
+  simulationMap.clear();
+  simulationResults = [];
+  document.getElementById('simulation-bucket-results').innerHTML = '';
+  document.getElementById('simulation-results').innerHTML = '';
+
+  const step = parseInt(document.getElementById('simulation-step').value, 10);
+  for (let i = 20; i <= 340; i += step) {
+    dropBall(i, true);
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  await new Promise(resolve => setTimeout(resolve, 1500));
+
+  document.getElementById('simulation-bucket-results').innerHTML = Array.from(simulationMap.keys()).map(bucket => `
+    <li>Bucket ${bucket} => ${simulationMap.get(bucket).join(', ')}</li>
+  `).join('');
+  document.getElementById('simulation-results').prepend(...simulationResults);
+  document.getElementById('simulation-button').disabled = false;
+  document.getElementById('simulation-button').textContent = 'Simulate';
+  isSimulating = false;
 });
 
 document.addEventListener('DOMContentLoaded', () => {
